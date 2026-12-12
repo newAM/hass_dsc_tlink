@@ -71,6 +71,22 @@ def test_framing_crc_mismatch() -> None:
         remove_framing(bytes(framed))
 
 
+@pytest.mark.parametrize(
+    ("data", "match"),
+    [
+        (b"", "empty"),
+        (b"\x80", "truncated"),
+        (b"\x00\xb3!\xd5\x18C\x05\xf1", "too small"),
+        (b"\x01\xb3!\xd5", "too small"),
+        (b"\x80\x00\xaa\xbb", "too small"),
+        (b"\x80\x01\xaa\xbb", "too small"),
+    ],
+)
+def test_framing_invalid_length(data: bytes, match: str) -> None:
+    with pytest.raises(ValueError, match=match):
+        remove_framing(data)
+
+
 def test_compact_int_values() -> None:
     assert compact_int(0) == b"\x01\x00"
     assert compact_int(1) == b"\x01\x01"

@@ -137,8 +137,14 @@ def remove_framing(data: bytes) -> bytes:
 
     Raises ``ValueError`` on a length/CRC mismatch.
     """
+    if not data:
+        msg = "empty framed data"
+        raise ValueError(msg)
     first = data[0]
     if first & 0x80:
+        if len(data) < 2:
+            msg = "truncated two-byte length prefix"
+            raise ValueError(msg)
         length_bytes = data[:2]
         encoded_length = ((first & 0x7F) << 8) | data[1]
         rest = data[2:]
@@ -146,6 +152,9 @@ def remove_framing(data: bytes) -> bytes:
         length_bytes = data[:1]
         encoded_length = first
         rest = data[1:]
+    if encoded_length < 2:
+        msg = "encoded length too small for CRC"
+        raise ValueError(msg)
     frame = rest[:encoded_length]
     if len(frame) < encoded_length:
         msg = "encoded length exceeds available data"
