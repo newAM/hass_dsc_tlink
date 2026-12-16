@@ -96,14 +96,15 @@
     in {
       inherit (pkgs.home-assistant-custom-components) dsc_tlink;
 
-      formatting = ((treefmt.lib.evalModule pkgs (nixpkgs.lib.recursiveUpdate treefmtSettings
-        {
-          programs.ruff-check.enable = true;
-        }))
+      formatting =
+        ((treefmt.lib.evalModule pkgs (nixpkgs.lib.recursiveUpdate treefmtSettings
+          {
+            programs.ruff-check.enable = true;
+          }))
           .config
           .build
           .check)
-      self;
+        self;
     });
   };
 }
